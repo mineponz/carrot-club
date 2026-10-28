@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { RecruitWithResult } from './analysis-data.ts';
-import { buildHorseInsights, dayOfYear, type LeadingRankFn } from './horse-insights.ts';
+import type { Horse } from './horses.ts';
+import { buildHorseInsights, dayOfYear, recruitFromHorse, type LeadingRankFn } from './horse-insights.ts';
 
 const leadingRankOf: LeadingRankFn = () => ({ rank: 2, year: 2023, substituted: false, matchedBy: 'id' });
 
@@ -109,4 +110,20 @@ test('buildHorseInsights: 厩舎は担当が一致し順位が取れていれば
   const st = buildHorseInsights({ recruit: r, pool, damResults: [], trainer: '堀宣行', leadingRankOf }).find((i) => i.key === 'stable')!;
   assert.equal(st.figure, '2位');
   assert.match(st.figureLabel, /堀宣行厩舎（美浦）の2023年/);
+});
+
+test('recruitFromHorse: 募集中の馬の測尺が項目になり、厩舎・空胎明けは出ない。0の測尺は項目にしない', () => {
+  const horse = {
+    id: '1', name: 'テストの25', sex: '牡', netkeibaUrl: '', damUrl: '', sire: 'A', broodmareSire: 'B',
+    damAge: 9, damParity: 3, birthDate: '2025-04-30', stable: '誰か', pricePerShare: 20,
+    height: 150, chestGirth: 170, caretGirth: 20, weight: 420, sibling: '', damPriority: false,
+    surgery: '', xSearchUrl: '',
+  } as Horse;
+  const pool = Array.from({ length: 30 }, (_, i) =>
+    recruit({ height: 140 + i, weight: 400 + i, chestGirth: 160 + i, caretGirth: 19 + i / 10, birthDate: `2021-0${(i % 6) + 1}-15` }),
+  );
+  const keys = buildHorseInsights({ recruit: recruitFromHorse(horse, 2026), pool, damResults: [], trainer: null, leadingRankOf }).map((i) => i.key);
+  assert.deepEqual(keys, ['height', 'weight', 'chest', 'caret', 'birth-month', 'dam-age', 'birth-order']);
+  const noHeight = buildHorseInsights({ recruit: recruitFromHorse({ ...horse, height: 0 }, 2026), pool, damResults: [], trainer: null, leadingRankOf }).map((i) => i.key);
+  assert.ok(!noHeight.includes('height') && !noHeight.includes('birth-month'));
 });

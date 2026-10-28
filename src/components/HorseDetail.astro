@@ -506,6 +506,9 @@ const facts: { term: string; value: string; note?: string }[] = [
     )
   }
 
+  {/* 「データで見る○○」節など、ページ側が足す独自の節（2026年募集馬ページが使う） */}
+  <slot />
+
   <h2>この馬を調べる</h2>
   <ul class="external-links">
     <li>

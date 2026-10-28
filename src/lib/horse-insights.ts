@@ -28,6 +28,7 @@ import {
 } from './chart-math.ts';
 import { groupByDamOrigin, isMajorClubOrigin, type RawDam } from './dam-siblings.ts';
 import { findSiblingRecruits, type SiblingRecruit } from './sibling-recruits.ts';
+import type { Horse } from './horses.ts';
 
 export interface HorseInsight {
   key: string;
@@ -291,6 +292,60 @@ export interface InsightInput {
   trainer: string | null;
   /** 募集年のJRAリーディング順位（`leadingRankOf`）。 */
   leadingRankOf: LeadingRankFn;
+}
+
+/**
+ * 募集中の馬（`/2026/horses/<id>/`）を、過去の募集馬と同じ形（`RecruitWithResult`）にそろえる。
+ * 2026年募集馬は `recruits.json` に行が無く、成績もまだ無いので、成績側はすべて空にする。
+ *
+ * 出せない項目は項目ごと出さない（推測で埋めない）:
+ * - 母の産駒数・空胎明け（`damProduceCount` / `damGapBeforeYears`）は2026年のデータに無いので null
+ *   （産次の項目の「母の産駒は○頭」と空胎明けの一文は出ない）。
+ * - 厩舎の項目は、所属（美浦・栗東）が `region` として無いので出ない。
+ * 0 や空文字は「無い」ことを表すので null に倒す（測尺が0の馬を順位に混ぜない）。
+ */
+export function recruitFromHorse(horse: Horse, recruitYear: number): RecruitWithResult {
+  const n = (v: number | null | undefined) => (typeof v === 'number' && v > 0 ? v : null);
+  return {
+    recruitYear,
+    no: horse.id,
+    recruitName: horse.name,
+    sex: horse.sex,
+    netkeibaUrl: horse.netkeibaUrl || null,
+    damUrl: horse.damUrl || null,
+    damName: null,
+    realName: null,
+    displayName: horse.name,
+    sire: horse.sire || null,
+    broodmareSire: horse.broodmareSire || null,
+    damAge: n(horse.damAge),
+    damParity: n(horse.damParity),
+    damProduceCount: null,
+    damGapBeforeYears: null,
+    birthDate: horse.birthDate || null,
+    pricePerShare: n(horse.pricePerShare),
+    shareCount: null,
+    height: n(horse.height),
+    chestGirth: n(horse.chestGirth),
+    caretGirth: n(horse.caretGirth),
+    weight: n(horse.weight),
+    finalTrainer: null,
+    finalTrainerId: null,
+    trainerAffiliation: null,
+    region: null,
+    chuoPrizeManYen: null,
+    chihoPrizeManYen: null,
+    totalPrizeManYen: 0,
+    starts: null,
+    wins: null,
+    seconds: null,
+    thirds: null,
+    others: null,
+    mainWins: [],
+    gradeWins: [],
+    offeringTotalManYen: null,
+    shareCountKnown: false,
+  };
 }
 
 export function buildHorseInsights(input: InsightInput): HorseInsight[] {

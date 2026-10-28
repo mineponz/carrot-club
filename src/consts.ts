@@ -33,6 +33,8 @@ export const ALLOW_INDEXING = true;
  * 募集馬一覧本体。中身は転記データの表が大半）には9/12時点の判定が及んでいなかったため
  * 2026-09-23に追加（`/2025/horses/` を包含するので個別の接頭辞は削除。配下は
  * `/2025/horses/[id]` と `/2025/index` のみで、index化すべき自作ページは無いことを確認済み）。
+ * 2026年募集馬の個別ページ（`/2026/horses/<id>/`）は2026-10-28に同じ分析節を足して index に戻した
+ * （項目が少ない馬だけ個別に noindex。下の `NOINDEX_2026_HORSE_IDS`）。
  * 出資馬個別ページ（`/my-horses/<slug>/`）も9/12から noindex にしていたが、2026-10-21に
  * サイト独自の分析節（「データで見る○○」）を足して index に戻した。
  * 審査botに見せる面を〈ツール＋記事＋about＋ポリシー〉へ絞るための措置で、
@@ -48,7 +50,6 @@ export const ALLOW_INDEXING = true;
  */
 export const NOINDEX_PATH_PREFIXES = [
   '/2025/',
-  '/2026/horses/',
   '/2026/tour-weight/',
   '/2026/votes/',
   '/2026/lottery/',
@@ -57,7 +58,31 @@ export const NOINDEX_PATH_PREFIXES = [
   '/my-horses/eir/',
 ];
 
+/**
+ * 2026年募集馬の個別ページ（`/2026/horses/<id>/`）の index 条件（2026-10-28・第2弾）。
+ * 「データで見る○○」節の項目数（`buildHorseInsights` の件数）が `MIN_INSIGHTS_FOR_INDEX` 未満の馬だけ
+ * noindex に残す（中身が転記データだけのページを index に戻さない）。
+ * 実測は92頭すべてが7〜8項目で、noindex に残る馬は今は0頭。
+ *
+ * 項目数はデータを読まないと分からないが、この関数は astro.config（sitemap）からも呼ばれるので、
+ * ここには結果を静的な一覧（`NOINDEX_2026_HORSE_IDS`）として持つ。
+ * 一覧と実際の項目数がずれたら `src/pages/2026/horses/[id].astro` がビルドで落ちる
+ * （データを足して項目数が変わった時に、ここを直し忘れない）。
+ */
+export const MIN_INSIGHTS_FOR_INDEX = 7;
+export const NOINDEX_2026_HORSE_IDS: readonly string[] = [];
+
+/** `/2026/horses/<id>/` の <id>。一覧そのもの（`/2026/horses/`）や他のパスは null。 */
+function horse2026IdOf(pathname: string): string | null {
+  return pathname.match(/^\/2026\/horses\/([^/]+)\/?$/)?.[1] ?? null;
+}
+
 export function isNoindexPath(pathname: string): boolean {
+  // 2026年募集馬の個別ページは馬ごとに判定する。それ以外の /2026/horses/ 配下は従来どおり noindex
+  if (pathname.startsWith('/2026/horses/') || pathname === '/2026/horses') {
+    const id = horse2026IdOf(pathname);
+    return id === null || NOINDEX_2026_HORSE_IDS.includes(id);
+  }
   return NOINDEX_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix));
 }
 

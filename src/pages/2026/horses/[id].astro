@@ -16,13 +16,47 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import HorseDetail from '../../../components/HorseDetail.astro';
 import { horses2026 } from '../../../data/horses2026.ts';
 import { horseDetailDescription, horseDetailTitle } from '../../../lib/horse-meta.ts';
+import HorseInsights from '../../../components/HorseInsights.astro';
+import { MIN_INSIGHTS_FOR_INDEX, NOINDEX_2026_HORSE_IDS } from '../../../consts.ts';
 import type { Horse } from '../../../lib/horses.ts';
+import { loadRecruitsWithResults, loadDamRoster, leadingRankOf } from '../../../lib/analysis-data.ts';
+import { buildHorseInsights, checkInsightPremises, recruitFromHorse } from '../../../lib/horse-insights.ts';
 
 export function getStaticPaths() {
   return horses2026.map((horse) => ({ params: { id: horse.id }, props: { horse } }));
 }
 
 const { horse } = Astro.props as { horse: Horse };
+
+/**
+ * 「データで見る○○」節。出資馬ページ（`/my-horses/[slug].astro`）と同じ母集団・閾値・
+ * 項目づくり（`horse-insights.ts`）を使う。本文に焼いた解釈が崩れたらビルドを落とす点も同じ。
+ * 項目が少ない馬は noindex のまま（`NOINDEX_2026_HORSE_IDS`・`src/consts.ts`）。
+ * 項目数が境目（`MIN_INSIGHTS_FOR_INDEX`）と食い違えばここでビルドを落とす。
+ */
+const insightPool = loadRecruitsWithResults();
+const damResults = [...loadDamRoster().values()];
+const brokenPremises = checkInsightPremises(insightPool, damResults, leadingRankOf);
+if (brokenPremises.length > 0) {
+  throw new Error('募集馬ページの分析節の前提が崩れた: ' + brokenPremises.join(' / '));
+}
+const insights = buildHorseInsights({
+  recruit: recruitFromHorse(horse, 2026),
+  pool: insightPool,
+  damResults,
+  trainer: null,
+  leadingRankOf,
+});
+const poolYears = insightPool.map((r) => r.recruitYear);
+const poolLabel = `${Math.min(...poolYears)}〜${Math.max(...poolYears)}年募集の${insightPool.length}頭`;
+const shouldBeNoindex = insights.length < MIN_INSIGHTS_FOR_INDEX;
+if (shouldBeNoindex !== NOINDEX_2026_HORSE_IDS.includes(horse.id)) {
+  throw new Error(
+    `2026年募集馬 No.${horse.id} の項目数 ${insights.length}件 が src/consts.ts の NOINDEX_2026_HORSE_IDS と合わない` +
+      `（${MIN_INSIGHTS_FOR_INDEX}件未満なら一覧に入れる）`,
+  );
+}
+console.log(`[2026/horses] ${horse.id}: 分析節の項目 ${insights.length}件 (${insights.map((i) => i.key).join(',') || 'なし'})`);
 ---
 
 <BaseLayout
@@ -41,5 +75,7 @@ const { horse } = Astro.props as { horse: Horse };
     listHref="/"
     allHorses={horses2026}
     detailBasePath="/2026/horses/"
-  />
+  >
+    <HorseInsights horseName={horse.name} poolLabel={poolLabel} insights={insights} />
+  </HorseDetail>
 </BaseLayout>

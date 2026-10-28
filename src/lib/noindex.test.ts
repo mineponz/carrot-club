@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isNoindexPath, NOINDEX_PATH_PREFIXES } from '../consts.ts';
+import { isNoindexPath, NOINDEX_PATH_PREFIXES, NOINDEX_2026_HORSE_IDS } from '../consts.ts';
+import { horses2026 } from '../data/horses2026.ts';
 
-test('isNoindexPath: 既存の転記ページ（馬個別・ツアー後馬体重・募集申込票数）は noindex', () => {
-  assert.equal(isNoindexPath('/2026/horses/1/'), true);
+test('isNoindexPath: 既存の転記ページ（旧年度馬個別・ツアー後馬体重・募集申込票数）は noindex', () => {
   assert.equal(isNoindexPath('/2025/horses/93/'), true);
   assert.equal(isNoindexPath('/2026/tour-weight/'), true);
   assert.equal(isNoindexPath('/2026/votes/'), true);
@@ -52,14 +52,35 @@ test('isNoindexPath: 前方一致だが接頭辞そのものではない紛ら�
   assert.equal(isNoindexPath('/my-horsesx/'), false);
 });
 
-test('NOINDEX_PATH_PREFIXES: 2026-10-21時点で期待する接頭辞が揃っている', () => {
+test('NOINDEX_PATH_PREFIXES: 2026-10-28時点で期待する接頭辞が揃っている', () => {
   assert.deepEqual(NOINDEX_PATH_PREFIXES, [
     '/2025/',
-    '/2026/horses/',
     '/2026/tour-weight/',
     '/2026/votes/',
     '/2026/lottery/',
     '/my-horses/diogenite/',
     '/my-horses/eir/',
   ]);
+});
+
+test('isNoindexPath: 2026年募集馬の個別ページ /2026/horses/<id>/ は馬ごとに判定（2026-10-28・分析節を足して index に戻した）', () => {
+  for (const h of horses2026) {
+    assert.equal(
+      isNoindexPath(`/2026/horses/${h.id}/`),
+      NOINDEX_2026_HORSE_IDS.includes(h.id),
+      `No.${h.id}`,
+    );
+  }
+  assert.equal(isNoindexPath('/2026/horses/1/'), false);
+  assert.equal(isNoindexPath('/2026/horses/1'), false);
+});
+
+test('isNoindexPath: /2026/horses/ 一覧そのものと id 以外の配下は noindex のまま', () => {
+  assert.equal(isNoindexPath('/2026/horses/'), true);
+  assert.equal(isNoindexPath('/2026/horses/1/foo/'), true);
+});
+
+test('NOINDEX_2026_HORSE_IDS: 実在する馬の id だけが入っている', () => {
+  const ids = new Set(horses2026.map((h) => h.id));
+  for (const id of NOINDEX_2026_HORSE_IDS) assert.ok(ids.has(id), `No.${id} は2026年募集馬に無い`);
 });
