@@ -564,6 +564,14 @@ require(
   mostCommonLength.label === '7字' && nineLetters > 0,
   `文字数の最頻値が7字でなくなった（${mostCommonLength.label}）。文字数の節を書き直すこと。`
 );
+// 本文「全体では1割にも満たない独語や西語が、母がその言語だと5〜7割まで跳ね上がる」の前提。
+for (const lang of ['独語', '西語']) {
+  const row = damLanguageRows.find((r) => r.lang === lang);
+  require(
+    row !== undefined && row.overallPct < 10 && row.samePct >= 50 && row.samePct < 70,
+    `${lang}の母の行が本文の「全体では1割未満・母がその言語だと5〜7割」から外れた（全体${row?.overallPct.toFixed(0)}%・一致${row?.samePct.toFixed(0)}%）。言語の節の本文を直すこと。`
+  );
+}
 require(
   damMatch.matchPct > damMatch.chancePct + 20,
   `母と仔の言語一致率が偶然の目安に近づいた（一致${damMatch.matchPct.toFixed(1)}% / 目安${damMatch.chancePct.toFixed(1)}%）。「母の言語に寄る」と書いた本文を書き直すこと。`
@@ -1142,7 +1150,7 @@ const description =
     <p class="table-note">「全体での割合」は、仔全体のうちその言語の名前が占める割合。</p>
 
     <p>
-      全体では1割にも満たない仏語や独語が、母がその言語だと5〜7割まで跳ね上がる。
+      全体では1割にも満たない独語や西語が、母がその言語だと5〜7割まで跳ね上がる。
       母の名前から連想すれば、言葉もいっしょに引き継ぐことになるのだろう。
     </p>
     <p>
