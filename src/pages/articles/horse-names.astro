@@ -648,7 +648,7 @@ const AD_PC_WIDE_B = '0a525f6469ec1f40642b4550e53d39cc';
 
 const yearRangeLabel = `${FROM_BIRTH_YEAR}〜${TO_BIRTH_YEAR}年`;
 const description =
-  '募集馬の名前は誰から来ているのか。クラブが公開している「馬名の意味・由来」を全頭ぶん読んで数えた。母から付く馬が3頭に2頭、言語は30種類以上。母が独語なら仔も独語、父の初年度産駒は父から。';
+  '募集馬の名前は誰から来ているのか。クラブが公開している「馬名の意味・由来」を全頭ぶん読んで数えた。4頭に3頭は由来に母が出てきて、言語は30種類以上。母が独語なら仔も独語になりやすい。';
 ---
 
 <BaseLayout
@@ -698,25 +698,22 @@ const description =
 
     <AdSlot sp={AD_SP_WIDE_A} pc={AD_PC_WIDE_A} />
 
-    <h2>名前の出どころは圧倒的に母</h2>
+    {/* ================= 1. 由来 ================= */}
+    <h2>名前の出どころはほとんど母</h2>
     <p>
-      由来の文に何と書かれているかで4つに分けた。「母名より連想」とあれば母、
-      「父名より連想」なら父、両方あれば両方、どちらも出てこなければ「どちらでもない」。
-      母には母名のほか、母母名・母父名・母系（牝系）・「母の生産国より」も含めている。
+      由来の文に「母名より」とあれば母、「父名より」なら父、両方あれば両方、どちらも無ければ「どちらでもない」。
+      この4つに分けて数えた。母には母母名・母父名・牝系・「母の生産国より」も含めている。
     </p>
 
     <BarChart title={`馬名の由来（${yearRangeLabel}生まれ・${total}頭）`} bars={originBars} valueLabel="頭数" noteLabel="内訳" />
 
     <p>
-      <strong>母から{damOnly}頭（{pct(damOnly, total)}%）</strong>に対して、
-      <strong>父だけからは{sireOnly}頭（{pct(sireOnly, total)}%）</strong>。
-      両方を挙げている{both}頭を母側に足すと{damInvolved}頭になる。
-      名付けの中心が母にあることは、一口馬主ならなんとなく分かっていると思うが、数えるとここまではっきりしている。
+      <strong>母からが{damOnly}頭</strong>、両方を挙げた{both}頭を足すと{damInvolved}頭（{pct(damInvolved, total)}%）。
+      <strong>父だけからは{sireOnly}頭</strong>しかいない。年ごとに上下はあっても、母が中心という形はどの世代も同じだった。
     </p>
     <p>
-      父から付いた馬は少ないぶん、印象に残るものが多い。
-      ゾネブルーム（ひまわり）は父ヴァンゴッホから。ロックターミガン（雷鳥）は父シスキンからで、
-      シスキンは鳥のマヒワなので、鳥から鳥へ渡している。
+      数が少ないぶん、父から付いた名前は印象に残る。ゾネブルーム（ひまわり）は父ヴァンゴッホから。
+      ロックターミガン（雷鳥）は父シスキン（鳥のマヒワ）からで、鳥から鳥へ渡している。
     </p>
 
     <details class="more-examples">
@@ -747,72 +744,55 @@ const description =
       </div>
     </details>
 
-    <p>年ごとに上下はあるが、母が中心という形はどの世代でも変わらない。</p>
     <details class="more-examples">
       <summary>生まれた年ごとの内訳を見る</summary>
-    <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>生年</th>
-            <th>頭数</th>
-            <th>母から（両方を含む）</th>
-            <th>父だけから</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            byYearRows.map((r) => (
-              <tr>
-                <td data-label="生年">{r.year}年</td>
-                <td data-label="頭数">{r.n}頭</td>
-                <td data-label="母から（両方を含む）">{r.dam}頭</td>
-                <td data-label="父だけから">{r.sire}頭</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>生年</th>
+              <th>頭数</th>
+              <th>母から（両方を含む）</th>
+              <th>父だけから</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              byYearRows.map((r) => (
+                <tr>
+                  <td data-label="生年">{r.year}年</td>
+                  <td data-label="頭数">{r.n}頭</td>
+                  <td data-label="母から（両方を含む）">{r.dam}頭</td>
+                  <td data-label="父だけから">{r.sire}頭</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </details>
 
-    <h2>由来文に書かれていない母とのつながり</h2>
-    <p>
-      上の数字は「由来文に母名と書いてあるか」で数えたものだ。
-      書いていなくても、読むと母の名前とつながっている馬がかなりいる。
-    </p>
-
-    <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>馬名</th>
-            <th>母</th>
-            <th>つながり</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            implicitHighlights.map((l) => (
-              <tr>
-                <td data-label="馬名">{l.name}</td>
-                <td data-label="母">{l.dam}</td>
-                <td data-label="つながり">{l.how}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-
+    <h3>由来に書いていなくても母とつながっている</h3>
     <p>
       天皇賞・春を勝ったヘデントールは「救世主」で、由来文に母の名前は出てこない。
-      だが母はコルコバードで、リオデジャネイロのコルコバードの丘にはキリスト像が立っている。
-      母の名前の由来もその丘で、名前が2代でつながっている。
+      ところが母はコルコバード。リオデジャネイロのコルコバードの丘にはキリスト像が立っていて、名前が2代でつながっている。
     </p>
+    <ul class="name-list">
+      {
+        implicitHighlights.map((l) => (
+          <li>
+            <span class="nl-head">
+              <span class="nl-name">{l.name}</span>
+              <span class="nl-sub">母{l.dam}</span>
+            </span>
+            <span class="nl-text">{l.how}</span>
+          </li>
+        ))
+      }
+    </ul>
     <p>
-      こうした馬を目で拾うと{implicitLinks.length}頭見つかった。
-      上の数字には入れていないので、<strong>実際に母から来ている名前は{pct(damInvolved, total)}%より多い</strong>。
+      こうした馬を目で拾うと{implicitLinks.length}頭いた。上の数には入れていないので、
+      <strong>実際に母から来ている名前は{pct(damInvolved, total)}%より多い</strong>。
     </p>
 
     <details class="more-examples">
@@ -841,15 +821,155 @@ const description =
           </tbody>
         </table>
       </div>
+      <p class="table-note">由来文に母名と書かれていないものを目で拾ったもので、機械的に数えたものではない。</p>
+    </details>
+
+    <h3>母の故郷を名前にする</h3>
+    <p>
+      「母の生産国より連想」という付け方もある。{homelandHorses.length}頭いて、
+      母をたどれた{homelandForeign.length}頭は<strong>すべて外国産の母</strong>の仔だった。
+    </p>
+    <p>
+      阪神JFを勝ったレシステンシアはアルゼンチンの州都の名前で、母マラコスタムブラダがアルゼンチン産。
+      同じ母のカナルビーグル（ユニコーンS）は、アルゼンチンとチリの間の海峡だ。
+    </p>
+
+    <details class="more-examples">
+      <summary>「母の生産国より」の{homelandHorses.length}頭をすべて見る</summary>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>生年</th>
+              <th>馬名</th>
+              <th>母</th>
+              <th>馬名の意味・由来</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              [...homelandHorses]
+                .sort((a, b) => b.birthYear - a.birthYear)
+                .map((h) => (
+                  <tr>
+                    <td data-label="生年">{h.birthYear}年</td>
+                    <td data-label="馬名">{h.name}</td>
+                    <td data-label="母">{h.damName ?? '—'}</td>
+                    <td data-label="馬名の意味・由来">{h.meaning}</td>
+                  </tr>
+                ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <h3>父の初年度産駒は父の名前から付きやすい</h3>
+    <p>
+      新しい種牡馬にはまだ産駒のイメージが無い。そのぶん、父の名前そのものが手がかりになるのではないか。
+      父の何世代目の産駒かで分けてみた（登録20頭未満の世代は数えない「実質何世代目か」）。
+    </p>
+
+    <BarChart
+      title="父の世代別・父の名前だけから付いた割合"
+      bars={cropBars}
+      valueLabel="父だけから付いた割合"
+      nLabel="その世代の頭数"
+    />
+
+    <p>
+      <strong>1世代目は{firstCrop.sirePct.toFixed(0)}%、3世代目以降は{laterCrop.sirePct.toFixed(0)}%</strong>で、3倍以上の開きがある。
+      ただし差は{topCropYear.year}年産に寄っていて、この年を除くと{cropExclTop.fp.toFixed(0)}%対{cropExclTop.lp.toFixed(0)}%まで縮む。
+      「そういう傾向がありそう」くらいに見てほしい。
+    </p>
+    <p>ゾネブルームもロックターミガンも父の実質初年度の産駒だ。ほかにはこんな名前がある。</p>
+
+    <ul class="name-list">
+      {
+        firstCropSireExamples.slice(0, 8).map((e) => (
+          <li>
+            <span class="nl-head">
+              <span class="nl-name">{e.name}</span>
+              <span class="nl-sub">父{e.sire}</span>
+            </span>
+            <span class="nl-text">{e.meaning}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <details class="more-examples">
+      <summary>実質1世代目で父が絡む{firstCropSireAll.length}頭をすべて見る</summary>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>生年</th>
+              <th>馬名</th>
+              <th>父</th>
+              <th>馬名の意味・由来</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              firstCropSireAll.map(({ h, sire }) => (
+                <tr>
+                  <td data-label="生年">{h.birthYear}年</td>
+                  <td data-label="馬名">{h.name}</td>
+                  <td data-label="父">{sire}</td>
+                  <td data-label="馬名の意味・由来">{h.meaning}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">父の名前だけから付いた馬と、父と母の両方を挙げている馬の両方を含む。</p>
+    </details>
+
+    <details class="more-examples">
+      <summary>年ごとの内訳と細かい数字を見る</summary>
+      <p>
+        1世代目は{firstCrop.sire}/{firstCrop.n}頭、3世代目以降は{laterCrop.sire}/{laterCrop.n}頭
+        （<TermLink to="p-value">p値</TermLink>は{formatP(cropTest.p)}）。
+        父と母の両方を挙げた馬まで含めると、1世代目は{pct(firstCrop.sireInvolved, firstCrop.n)}%、
+        3世代目以降は{pct(laterCrop.sireInvolved, laterCrop.n)}%になる。
+      </p>
+      <p>
+        {topCropYear.year}年産は、1世代目{topCropYear.firstN}頭のうち{topCropYear.firstSire}頭が父の名前から付いていた。
+        この年を除いた比較は{cropExclTop.fs}/{cropExclTop.fn}頭と{cropExclTop.ls}/{cropExclTop.ln}頭（{formatP(cropExclTop.test.p)}）。
+      </p>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>生年</th>
+              <th>1世代目</th>
+              <th>3世代目以降</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              cropByYearRows.map((r) => (
+                <tr>
+                  <td data-label="生年">{r.year}年</td>
+                  <td data-label="1世代目">{r.firstN > 0 ? `${r.firstSire}/${r.firstN}頭` : '—'}</td>
+                  <td data-label="3世代目以降">{r.laterN > 0 ? `${r.laterSire}/${r.laterN}頭` : '—'}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
       <p class="table-note">
-        由来文に母名と書かれていないものを目で拾ったもので、機械的に数えたものではない。
+        父の名前だけから付いた馬の数／その年のその世代の頭数。
+        世代が分からない馬（海外でだけ供用されている父など{cropUnknown}頭）は集計に入れていない。
       </p>
     </details>
 
-    <h2>母も父も使わない名前</h2>
+    <h3>母も父も使わないときは馬自身から取る</h3>
     <p>
-      では、どちらの名前も使わなかった{other}頭は何から付けているのか。由来文に出てくる要素を数えると、
-      母から付けた{damOnly}頭とはっきり違うところがあった。
+      どちらの名前も使わなかった{other}頭は、何から付けているのか。由来文に出てくるものを、母から付けた{damOnly}頭と比べた。
     </p>
 
     <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
@@ -857,9 +977,8 @@ const description =
         <thead>
           <tr>
             <th>由来文に出てくるもの</th>
-            <th>どちらでもない{other}頭</th>
-            <th>母から付けた{damOnly}頭</th>
-            <th>例</th>
+            <th>どちらでもない</th>
+            <th>母から付けた</th>
           </tr>
         </thead>
         <tbody>
@@ -873,8 +992,7 @@ const description =
                 <td data-label="どちらでもない">
                   <strong>{r.otherPct.toFixed(0)}%</strong>（{r.n}頭）
                 </td>
-                <td data-label="母から付けた馬">{r.damPct.toFixed(0)}%</td>
-                <td data-label="例">{r.examples.join('、')}</td>
+                <td data-label="母から付けた">{r.damPct.toFixed(0)}%</td>
               </tr>
             ))
           }
@@ -883,56 +1001,44 @@ const description =
     </div>
     <p class="table-note">1頭が複数に当てはまることがあるので、合計は100%にならない。</p>
 
-    {
-      otherTopicRows.map((r) => (
-        <details class="more-examples">
-          <summary>
-            {r.label}の{r.n}頭を由来つきで見る
-          </summary>
-          <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>生年</th>
-                  <th>馬名</th>
-                  <th>馬名の意味・由来</th>
-                </tr>
-              </thead>
-              <tbody>
-                {r.horses.map((h) => (
-                  <tr>
-                    <td data-label="生年">{h.birthYear}年</td>
-                    <td data-label="馬名">{h.name}</td>
-                    <td data-label="馬名の意味・由来">{h.meaning}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
-      ))
-    }
+    <p>
+      いちばん差が出るのは「願い」だけで付けた名前だ。速く、強く、活躍してほしいという気持ちがそのまま名前になる。
+      誕生花・誕生石・星座や、毛色・流星もこちらに多い。
+      血統からもらわないときは、<strong>生まれた日や見た目、送り出す側の願い</strong>から取っている。
+    </p>
+    <p>
+      言語と文字数は変わらない（英語{otherEnglishPct.toFixed(0)}%・全体{allEnglishPct.toFixed(0)}%、
+      平均{otherMeanLength.toFixed(1)}字・全体{allMeanLength.toFixed(1)}字）。変わるのは何から取るかだけだ。
+    </p>
 
-    <p>
-      いちばん差が出るのは「願い」だけで付けた名前だ。
-      血統の言葉を使わない代わりに、速さや強さ、活躍してほしいという気持ちがそのまま名前になる。
-      次に多いのが誕生花・誕生石・星座、そして毛色や顔の流星。
-      どれも<strong>その馬自身から取った名前</strong>で、母から付けるときにはほとんど出てこない要素だ。
-    </p>
-    <p>
-      名前の出どころは「血統からもらう」か「その馬を見て決める」かの二択に近い。
-      母の名前を使わなかった分を、生まれた日や毛色、送り出す側の願いが埋めている。
-    </p>
-    <p>
-      なお、言語と文字数はこのグループでも変わらない（英語{otherEnglishPct.toFixed(0)}%・全体{allEnglishPct.toFixed(0)}%、
-      平均{otherMeanLength.toFixed(2)}字・全体{allMeanLength.toFixed(2)}字）。
-      変わるのは何から取るかであって、名前の見た目ではない。
-    </p>
+    <details class="more-examples">
+      <summary>「どちらでもない」の馬を由来つきで見る</summary>
+      {
+        otherTopicRows.map((r) => (
+          <div class="pair-group">
+            <p class="pair-group-title">
+              {r.label}
+              <span class="chip-count">{r.n}頭</span>
+            </p>
+            <ul class="pair-list">
+              {r.horses.map((h) => (
+                <li>
+                  <span class="pair-foal">{h.name}</span>
+                  <span class="chip-count">{h.birthYear}</span>
+                  <span class="pair-meaning">{h.meaning}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </details>
 
     <AdSlot sp={AD_SP_WIDE_B} pc={AD_PC_WIDE_B} />
 
-    <h2>言語は英語が半分</h2>
-    <p>クラブの一覧には言語も書いてある。多い順に並べるとこうなる。</p>
+    {/* ================= 2. 言語 ================= */}
+    <h2>言語は英語が半分で母に似る</h2>
+    <p>クラブの一覧には言語も書いてある。英語がほぼ半分で、仏語・伊語・西語・独語が続く。</p>
 
     <ShareBar
       title={`馬名の言語の内訳（${total}頭）`}
@@ -940,42 +1046,41 @@ const description =
       note={`「その他」は${languageRanking.length - SHARE_SLOTS}区分ぶんの合計。「複数」は2つ以上の言語を並べて書いてある馬、「記載なし」は言語国の欄が空の馬。`}
     />
 
-    <details class="more-examples">
-      <summary>言語ごとの頭数を見る</summary>
-    <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>言語</th>
-            <th>頭数</th>
-            <th>割合</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            topLanguages.map(([name, n]) => (
-              <tr>
-                <td data-label="言語">{name}</td>
-                <td data-label="頭数">{n}頭</td>
-                <td data-label="割合">{pct(n, total)}%</td>
-              </tr>
-            ))
-          }
-          <tr>
-            <td data-label="言語">その他{tailLanguages.length}種</td>
-            <td data-label="頭数">{tailTotal}頭</td>
-            <td data-label="割合">{pct(tailTotal, total)}%</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    </details>
-
     <p>
-      英語・仏語・伊語・西語・独語で大半を占めるが、その外側がにぎやかだ。
-      少数派には{rareLanguageExamples.slice(0, 4).map((r) => `${r.lang}（${r.name}）`).join('、')}といった名前がいる。
+      その外側がにぎやかだ。{rareLanguageExamples.slice(0, 4).map((r) => `${r.lang}（${r.name}）`).join('、')}など、
       1頭しかいない言語がいくつもあって、一覧を眺めているだけで飽きない。
     </p>
+
+    <details class="more-examples">
+      <summary>言語ごとの頭数を見る</summary>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>言語</th>
+              <th>頭数</th>
+              <th>割合</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              topLanguages.map(([name, n]) => (
+                <tr>
+                  <td data-label="言語">{name}</td>
+                  <td data-label="頭数">{n}頭</td>
+                  <td data-label="割合">{pct(n, total)}%</td>
+                </tr>
+              ))
+            }
+            <tr>
+              <td data-label="言語">その他{tailLanguages.length}種</td>
+              <td data-label="頭数">{tailTotal}頭</td>
+              <td data-label="割合">{pct(tailTotal, total)}%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
 
     <details class="more-examples">
       <summary>3頭以下しかいない言語の馬を見る（{rareLanguageHorses.length}頭）</summary>
@@ -1003,15 +1108,11 @@ const description =
       </div>
     </details>
 
-    <h2>母が独語なら仔も独語か</h2>
+    <h3>母が独語なら仔も独語</h3>
     <p>
-      母がキャロットの所属馬だった場合は、母自身もこの一覧に載っているので、母の言語が分かる。
-      母から名前を付けるとき、言語まで母に合わせるのかを見た。
-    </p>
-    <p>
-      母の名前が由来に入っている{damMatch.n}組のうち、
-      <strong>{damMatch.matched}組（{damMatch.matchPct.toFixed(0)}%）が母と同じ言語</strong>だった。
-      言語の偏りだけで偶然そろう目安は{damMatch.chancePct.toFixed(0)}%なので、はっきり母に引っ張られている。
+      母がキャロットの所属馬だったなら、母もこの一覧に載っていて言語が分かる。
+      母の名前から付けた{damMatch.n}組のうち、<strong>{damMatch.matched}組（{damMatch.matchPct.toFixed(0)}%）が母と同じ言語</strong>だった。
+      偶然そろう目安は{damMatch.chancePct.toFixed(0)}%なので、はっきり母に引っ張られている。
     </p>
 
     <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
@@ -1019,9 +1120,8 @@ const description =
         <thead>
           <tr>
             <th>母の言語</th>
-            <th>組数</th>
             <th>仔も同じ言語</th>
-            <th>仔全体でのその言語の割合</th>
+            <th>全体での割合</th>
           </tr>
         </thead>
         <tbody>
@@ -1029,27 +1129,26 @@ const description =
             damLanguageRows.map((r) => (
               <tr>
                 <td data-label="母の言語">{r.lang}</td>
-                <td data-label="組数">{r.n}組</td>
                 <td data-label="仔も同じ言語">
-                  <strong>{r.same}組（{r.samePct.toFixed(0)}%）</strong>
+                  <strong>{r.samePct.toFixed(0)}%</strong>（{r.same}/{r.n}組）
                 </td>
-                <td data-label="仔全体でのその言語の割合">{r.overallPct.toFixed(0)}%</td>
+                <td data-label="全体での割合">{r.overallPct.toFixed(0)}%</td>
               </tr>
             ))
           }
         </tbody>
       </table>
     </div>
+    <p class="table-note">「全体での割合」は、仔全体のうちその言語の名前が占める割合。</p>
 
     <p>
-      仏語の母からは仏語、独語の母からは独語。全体では1割にも満たない言語が、
-      母がその言語だと5〜7割まで跳ね上がる。
-      母の名前から連想して名付ける以上、言葉も引き継ぐことになるのだろう。
+      全体では1割にも満たない仏語や独語が、母がその言語だと5〜7割まで跳ね上がる。
+      母の名前から連想すれば、言葉もいっしょに引き継ぐことになるのだろう。
     </p>
     <p>
-      母の名前が由来に入っていない{otherMatch.n}組でも{otherMatch.matchPct.toFixed(0)}%が母と同じ言語だった
+      母の名前を使っていない{otherMatch.n}組でも、{otherMatch.matchPct.toFixed(0)}%が母と同じ言語だった
       （偶然の目安は{otherMatch.chancePct.toFixed(0)}%）。組数が少ないので強くは言えないが、
-      名前の題材を変えても言語だけは母に合わせる、という付け方もありそうだ。
+      題材を変えても言語だけは母に合わせる付け方もありそうだ。
     </p>
 
     <details class="more-examples">
@@ -1081,49 +1180,33 @@ const description =
       <InArticleAd />
     </div>
 
-    <h2>同じ母の仔はシリーズになる</h2>
-    <p>
-      言語が母に寄るなら、同じ母から続けて出た仔は名前が揃うことになる。実際に並べてみると、
-      きれいにシリーズになっている母がいる。
-    </p>
+    <h3>同じ母の仔はシリーズになる</h3>
+    <p>言語が母に寄るなら、同じ母から続けて出た仔は名前が揃ってくる。きれいにシリーズになっている母がいる。</p>
 
-    <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>母</th>
-            <th>仔の名前（生年）</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            nameSeries.map((s) => (
-              <tr>
-                <td data-label="母">
-                  {s.dam}
-                  <span class="cell-note">{s.topLang}が{s.foals.length}頭中{s.topCount}頭</span>
-                </td>
-                <td data-label="仔の名前（生年）">
-                  {s.foals.map((f) => `${f.name}（${f.birthYear}）`).join('、')}
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
+    <ul class="name-list">
+      {
+        nameSeries.map((s) => (
+          <li>
+            <span class="nl-head">
+              <span class="nl-name">母{s.dam}</span>
+              <span class="nl-sub">{s.topLang}が{s.foals.length}頭中{s.topCount}頭</span>
+            </span>
+            <span class="nl-text">{s.foals.map((f) => `${f.name}（${f.birthYear}）`).join('、')}</span>
+          </li>
+        ))
+      }
+    </ul>
 
     <p>
       バイラオーラ（フラメンコの踊り子）の仔は、ソレア（リズムの一種）、エスコビージャ（踊り方）、
-      ラスゲアード（ギターの奏法）と、フラメンコ用語で揃っている。
-      エスティタート（音楽用語の「美しく」）の仔は4頭とも伊語の音楽用語だ。
-      ペルレンケッテ（真珠のネックレス）からは、バンベルク・ミルテンベルク・バイルシュタインと、
-      「〇〇の真珠」と呼ばれるドイツの街が3頭続いた。
+      ラスゲアード（ギターの奏法）とフラメンコ用語で揃っている。
+      エスティタート（音楽用語の「美しく」）の仔は4頭とも伊語の音楽用語。
+      ペルレンケッテ（真珠のネックレス）からは、「〇〇の真珠」と呼ばれるドイツの街が3頭続いた。
     </p>
     <p>
-      言語までは揃わなくても題材が一貫している母もいる。グリューヴァイン（ホットワイン）の仔は
+      言語は揃わなくても、題材が一貫している母もいる。グリューヴァイン（ホットワイン）の仔は
       独語・伊語・仏語に割れるが、ワインとクリスマス市から離れない。
-      出資している母の仔が続けて募集に出てくると、こういう楽しみ方ができる。
+      出資している母の仔が続けて募集に出てくると、こういう楽しみ方もできる。
     </p>
 
     <details class="more-examples">
@@ -1155,23 +1238,55 @@ const description =
           </tbody>
         </table>
       </div>
-      <p class="table-note">
-        同じ母から{yearRangeLabel}生まれの仔が3頭以上出ている母だけ。仔の多い順。
-      </p>
+      <p class="table-note">同じ母から{yearRangeLabel}生まれの仔が3頭以上出ている母だけ。仔の多い順。</p>
     </details>
 
-    <h2>文字数は7字が最多</h2>
+    <h3>外国産の母の仔は英語と西語が多い</h3>
     <p>
-      競走馬の名前はカタカナ2字から9字までと決まっている。長音「ー」や小さい「ッ」も1字だ。
+      母が外国で生まれた馬（輸入繁殖牝馬・外国産馬）かどうかでも分けた。
+      外国産の母が{foreignDamHorses.length}頭、国内産の母が{domesticDamHorses.length}頭。
     </p>
+
+    <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>言語</th>
+            <th>外国産の母</th>
+            <th>国内産の母</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            damOriginRows.map((r) => (
+              <tr>
+                <td data-label="言語">{r.lang}</td>
+                <td data-label="外国産の母">{r.foreign.toFixed(0)}%</td>
+                <td data-label="国内産の母">{r.domestic.toFixed(0)}%</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      外国産の母の仔は英語と西語が多く、仏語が少ない。母の名前がもともと英語圏の名前であることが多く、
+      その言語を引き継いだ結果だろう。
+    </p>
+
+    <AdSlot sp={AD_SP_WIDE_A} pc={AD_PC_WIDE_A} />
+
+    {/* ================= 3. 文字数 ================= */}
+    <h2>文字数は7字がいちばん多い</h2>
+    <p>競走馬の名前はカタカナ2〜9字と決まっている。長音「ー」や小さい「ッ」も1字に数える。</p>
 
     <BarChart title={`馬名の文字数（${total}頭）`} bars={lengthBars} valueLabel="頭数" noteLabel="割合" />
 
     <p>
       <strong>{mostCommonLength.label}が{mostCommonLength.value}頭</strong>で最多。
       上限いっぱいの9字も{nineLetters}頭（{pct(nineLetters, total)}%）いる。
-      短い名前は少なく、{minLength}〜3字は{shortHorses.length}頭しかいない
-      （{shortHorses.slice(0, 5).map((h) => h.name).join('、')}など）。
+      短い名前は少なく、{minLength}〜3字は{shortHorses.length}頭だけ（{shortHorses.slice(0, 5).map((h) => h.name).join('、')}など）。
     </p>
 
     <details class="more-examples">
@@ -1218,224 +1333,29 @@ const description =
 
     <details class="more-examples">
       <summary>言語ごとの平均文字数を見る</summary>
-    <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>言語</th>
-            <th>頭数</th>
-            <th>平均文字数</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            lengthByLanguage.map((r) => (
-              <tr>
-                <td data-label="言語">{r.name}</td>
-                <td data-label="頭数">{r.n}頭</td>
-                <td data-label="平均文字数">{r.mean.toFixed(2)}字</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-    <p class="table-note">10頭以上いる言語だけ。</p>
-    </details>
-
-    <AdSlot sp={AD_SP_WIDE_A} pc={AD_PC_WIDE_A} />
-
-    <h2>母が外国産だと名前も変わる</h2>
-    <p>
-      母が外国で生まれた馬（輸入繁殖牝馬・外国産馬）かどうかで分けてみた。
-      外国産の母が{foreignDamHorses.length}頭、国内産の母が{domesticDamHorses.length}頭。
-    </p>
-
-    <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>言語</th>
-            <th>外国産の母（{foreignDamHorses.length}頭）</th>
-            <th>国内産の母（{domesticDamHorses.length}頭）</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            damOriginRows.map((r) => (
-              <tr>
-                <td data-label="言語">{r.lang}</td>
-                <td data-label="外国産の母">{r.foreign.toFixed(0)}%</td>
-                <td data-label="国内産の母">{r.domestic.toFixed(0)}%</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-
-    <p>
-      外国産の母の仔は英語と西語が多く、仏語が少ない。母の名前がそもそも英語圏の名前であることが多いので、
-      その言語を引き継いだ結果だろう。
-    </p>
-    <p>
-      面白いのは「母の生産国より連想」という付け方だ。{homelandHorses.length}頭いて、
-      母をたどれた{homelandForeign.length}頭は<strong>すべて外国産の母</strong>の仔だった。阪神JFを勝ったレシステンシアはアルゼンチンの州都の名前で、
-      母マラコスタムブラダがアルゼンチン産。ユニコーンSのカナルビーグルも同じ母で、
-      アルゼンチンとチリの間の海峡だ。母の故郷を名前にして送り出している。
-    </p>
-
-    <details class="more-examples">
-      <summary>「母の生産国より」の{homelandHorses.length}頭をすべて見る</summary>
       <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
         <table class="data-table">
           <thead>
             <tr>
-              <th>生年</th>
-              <th>馬名</th>
-              <th>母</th>
-              <th>馬名の意味・由来</th>
+              <th>言語</th>
+              <th>頭数</th>
+              <th>平均文字数</th>
             </tr>
           </thead>
           <tbody>
             {
-              [...homelandHorses]
-                .sort((a, b) => b.birthYear - a.birthYear)
-                .map((h) => (
-                  <tr>
-                    <td data-label="生年">{h.birthYear}年</td>
-                    <td data-label="馬名">{h.name}</td>
-                    <td data-label="母">{h.damName ?? '—'}</td>
-                    <td data-label="馬名の意味・由来">{h.meaning}</td>
-                  </tr>
-                ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </details>
-
-    <h2>父の初年度産駒は父の名前から付きやすい</h2>
-    <p>
-      父が種牡馬になって最初の世代なら、父の名前から付けたくなるのではないか。
-      各馬が父の何世代目の産駒かを調べて、由来と突き合わせた。
-      最初の年に数頭しか登録されていない種牡馬もいるので、登録20頭未満の世代は飛ばして数えた「実質何世代目か」で分けている。
-    </p>
-
-    <BarChart
-      title="父の世代別・父の名前だけから付いた割合"
-      bars={cropBars}
-      valueLabel="父だけから付いた割合"
-      nLabel="その世代の頭数"
-    />
-
-    <p>
-      父の名前だけから付いた割合は、<strong>1世代目が{firstCrop.sirePct.toFixed(0)}%、3世代目以降が{laterCrop.sirePct.toFixed(0)}%</strong>。
-      3倍以上の開きがある（{firstCrop.sire}/{firstCrop.n}頭と{laterCrop.sire}/{laterCrop.n}頭、<TermLink to="p-value">p値</TermLink>は{formatP(cropTest.p)}）。
-    </p>
-    <p>
-      ただし、この差は特定の年に寄っている。いちばん高い{topCropYear.year}年産を除くと、
-      {cropExclTop.fp.toFixed(0)}%対{cropExclTop.lp.toFixed(0)}%まで縮む。
-      向きは変わらないが、父名由来の馬自体が少ないので、「そういう傾向がありそうだ」くらいに受け取ってほしい。
-    </p>
-    <p>
-      新しい父にはまだ産駒のイメージが無いぶん、父の名前そのものが手がかりになるのだと思う。
-      ゾネブルームはヴァンゴッホの初年度産駒、ロックターミガンはシスキンの実質初年度産駒だ。
-      同じヴァンゴッホの初年度からはラングロワブリッジ（アルルの跳ね橋）も出ている。
-    </p>
-
-    <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>馬名</th>
-            <th>父</th>
-            <th>由来</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            firstCropSireExamples.slice(0, 8).map((e) => (
-              <tr>
-                <td data-label="馬名">{e.name}</td>
-                <td data-label="父">{e.sire}</td>
-                <td data-label="由来">{e.meaning}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-    <p class="table-note">
-      父ごとに1頭ずつ。世代が分からない馬（海外でだけ供用されている父など{cropUnknown}頭）は集計に入れていない。
-    </p>
-
-    <details class="more-examples">
-      <summary>実質1世代目で父が絡む{firstCropSireAll.length}頭をすべて見る</summary>
-      <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>生年</th>
-              <th>馬名</th>
-              <th>父</th>
-              <th>馬名の意味・由来</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              firstCropSireAll.map(({ h, sire }) => (
+              lengthByLanguage.map((r) => (
                 <tr>
-                  <td data-label="生年">{h.birthYear}年</td>
-                  <td data-label="馬名">{h.name}</td>
-                  <td data-label="父">{sire}</td>
-                  <td data-label="馬名の意味・由来">{h.meaning}</td>
+                  <td data-label="言語">{r.name}</td>
+                  <td data-label="頭数">{r.n}頭</td>
+                  <td data-label="平均文字数">{r.mean.toFixed(2)}字</td>
                 </tr>
               ))
             }
           </tbody>
         </table>
       </div>
-      <p class="table-note">父の名前だけから付いた馬と、父と母の両方を挙げている馬の両方を含む。</p>
-    </details>
-
-    <details class="more-examples">
-      <summary>年ごとの内訳と細かい数字を見る</summary>
-      <p>
-        父の名前と母の名前の両方を挙げた馬まで含めると、1世代目は{pct(firstCrop.sireInvolved, firstCrop.n)}%、
-        3世代目以降は{pct(laterCrop.sireInvolved, laterCrop.n)}%になる。
-      </p>
-      <p>
-        {topCropYear.year}年産は、1世代目{topCropYear.firstN}頭のうち{topCropYear.firstSire}頭が父の名前から付いていた。
-        この年を除いた比較は{cropExclTop.fs}/{cropExclTop.fn}頭と{cropExclTop.ls}/{cropExclTop.ln}頭（{formatP(cropExclTop.test.p)}）。
-      </p>
-      <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>生年</th>
-              <th>1世代目</th>
-              <th>3世代目以降</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              cropByYearRows.map((r) => (
-                <tr>
-                  <td data-label="生年">{r.year}年</td>
-                  <td data-label="1世代目">
-                    {r.firstN > 0 ? `${r.firstSire}/${r.firstN}頭` : '—'}
-                  </td>
-                  <td data-label="3世代目以降">
-                    {r.laterN > 0 ? `${r.laterSire}/${r.laterN}頭` : '—'}
-                  </td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-      <p class="table-note">父の名前だけから付いた馬の数／その年のその世代の頭数。</p>
+      <p class="table-note">10頭以上いる言語だけ。</p>
     </details>
 
     <div class="ad-rect">
@@ -1443,44 +1363,35 @@ const description =
       <InArticleAd />
     </div>
 
-    <h2>重賞を勝った馬の名前</h2>
+    {/* ================= 4. 重賞馬 ================= */}
+    <h2>重賞馬の名前も付け方は同じ</h2>
     <p>
-      名前の付け方と走りに関係があるなら面白いのだが、そんなことはなかった。
-      重賞を勝った{gradeWinners.length}頭の由来の内訳は、
-      {gradeOriginCounts.map((g) => `${g.label}${g.n}頭`).join('、')}。
-      母が絡む割合は{pct(gradeDamInvolved, gradeWinners.length)}%。全体の{pct(damInvolved, total)}%と数ポイント違うだけで、
-      由来の偏り方は全体と同じと言っていい。
+      名前の付け方と走りに関係があれば面白いのだが、そうはならなかった。
+      重賞を勝った{gradeWinners.length}頭で母が絡む割合は{pct(gradeDamInvolved, gradeWinners.length)}%。
+      全体の{pct(damInvolved, total)}%と数ポイントしか違わない
+      （{gradeOriginCounts.map((g) => `${g.label}${g.n}頭`).join('、')}）。
     </p>
 
-    <div class="table-scroll" role="region" tabindex="0" aria-label="表（横にスクロールできます）">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>馬名</th>
-            <th>言語</th>
-            <th>馬名の意味・由来</th>
-            <th>主な勝鞍</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            gradeHighlights.map((g) => (
-              <tr>
-                <td data-label="馬名">{g.h.name}</td>
-                <td data-label="言語">{g.h.languageNormalized ?? '—'}</td>
-                <td data-label="馬名の意味・由来">{g.h.meaning}</td>
-                <td data-label="主な勝鞍">{g.r.gradeWins.slice(0, 2).join('、')}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
+    <ul class="name-list">
+      {
+        gradeHighlights.map((g) => (
+          <li>
+            <span class="nl-head">
+              <span class="nl-name">{g.h.name}</span>
+              <span class="nl-sub">
+                {g.h.languageNormalized ?? '—'}・{g.r.gradeWins.slice(0, 2).join('、')}
+              </span>
+            </span>
+            <span class="nl-text">{g.h.meaning}</span>
+          </li>
+        ))
+      }
+    </ul>
 
     <p>
       皐月賞のサートゥルナーリアは9字いっぱいの伊語で、母シーザリオから。
       ダービーのタスティエーラも伊語で、母パルティトゥーラ（楽譜）からキーボードへ。
-      京都金杯のザダルは3字で、クロアチアの都市名だ。名前の長さも言語も、走りとは関係がない。
+      京都金杯のザダルは3字で、クロアチアの都市名だ。長さも言語も、走りとは関係がない。
     </p>
 
     <details class="more-examples">
@@ -1513,11 +1424,11 @@ const description =
       </div>
       <p class="table-note">獲得賞金の多い順。中央G1〜G3・Jpn1〜3と地方重賞を含む。</p>
     </details>
+
     <p>
-      関係が無いと分かっていても、出資した馬に名前が付くとその由来を調べてしまう。
+      関係が無いと分かっていても、出資した馬に名前が付くと由来を調べてしまう。
       母の名前から一文字もらった名前、母の故郷の地名、父の初年度産駒に付いた父ゆずりの名前。
-      来年の募集馬が発表されたら、母の名前を見て「この母ならこういう名前が付きそうだ」と
-      想像してみるのも楽しいと思う。
+      来年の募集馬が発表されたら、母の名前を見て「この母ならこういう名前が付きそうだ」と想像してみるのも楽しいと思う。
     </p>
 
     <h2>データについて</h2>
@@ -1540,6 +1451,40 @@ const description =
 <style>
   article :global(h2) {
     margin-top: 2.5rem;
+  }
+  article h3 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  /* 実例の短いリスト（馬名＋補足＋由来）。SPで横スクロールの表にしないため（2026-11-10）。 */
+  .name-list {
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  .name-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .nl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .nl-name {
+    font-weight: 700;
+  }
+  .nl-sub {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  .nl-text {
+    font-size: 0.875rem;
   }
   .table-scroll {
     overflow-x: auto;
