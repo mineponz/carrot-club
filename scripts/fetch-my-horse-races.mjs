@@ -37,7 +37,7 @@
  * から取れるので、公開サイトに載せるデータを個人ページ由来にしない。
  *
  * netkeibaへのアクセスは `scripts/fetch-race-results.mjs` と同じ礼儀（1リクエストごとに
- * 700〜1100msのウェイト、`.cache/netkeiba-sp/` にキャッシュして再実行時に叩き直さない）。
+ * 5〜6秒のウェイト、`.cache/netkeiba-sp/` にキャッシュして再実行時に叩き直さない）。
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -65,7 +65,7 @@ async function fetchPage(url) {
   const key = createHash('sha1').update(url).digest('hex');
   const cached = join(CACHE_DIR, `${key}.html`);
   if (!NO_CACHE && existsSync(cached)) return readFileSync(cached, 'utf-8');
-  await sleep(700 + Math.floor(Math.random() * 400));
+  await sleep(5000 + Math.floor(Math.random() * 1000));
   const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
   if (!res.ok) throw new Error(`${url} -> ${res.status}`);
   const html = await res.text();

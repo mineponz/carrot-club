@@ -75,9 +75,9 @@
   "offeringTotalManYen": 2400,
   "supplementary": false,
   "slug": "sonnenblume",
-  "status": "active",
-  "fundEndedAt": null,
-  "retiredReason": null,
+  "status": "retired",
+  "fundEndedAt": "2026-11-13",
+  "retiredReason": "骨盤骨折",
   "namedByOwner": false,
   "clubId": "23037"
  },
