@@ -15,6 +15,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StatTiles from '../../components/charts/StatTiles.astro';
+import RaceTable from '../../components/RaceTable.astro';
 import {
   recruitPhotoUrl,
   loadRecruitPhotos,
@@ -31,22 +32,6 @@ const s = summarize(horses);
 const rows = inFundRaces(horses);
 // カードは9枚並ぶので原寸(約400KB)ではなくサムネイル(約45KB)を使う。
 const photos = loadRecruitPhotos();
-
-/** 着順の4段階。テンプレートで `<=` を書くと Astro が `<` をタグ開始と誤読するのでここで判定する。 */
-function finishTier(finish: number | string | null): string {
-  if (typeof finish !== 'number') return 'out';
-  if (finish === 1) return '1';
-  if (finish < 4) return '23';
-  if (finish < 6) return '45';
-  return 'out';
-}
-
-/** JRAの慣例に合わせたグレードの段階。GI/JpnI→1, GII→2, GIII→3, OP・Lは色なし。 */
-function gradeClass(g: string | null): string {
-  if (!g) return '';
-  const m = g.match(/^(?:G|Jpn)(I{1,3})$/);
-  return m ? `grade-${m[1].length}` : 'grade-op';
-}
 
 const ORDER = { active: 0, retired: 1, transferred: 2 } as const;
 const sorted = [...horses].sort(
@@ -95,6 +80,8 @@ const description = `【非公式】管理人みねらるがキャロットク�
       },
     ]}
   />
+
+  <p class="season-link"><a href="/my-horses/2026/">2026年の振り返り</a></p>
 
   <h2>現役（{active.length}頭）</h2>
   <ul class="horse-grid">
@@ -185,38 +172,7 @@ const description = `【非公式】管理人みねらるがキャロットク�
 
   <h2>全出走（{rows.length}走）</h2>
   <p class="table-note">新しい順。</p>
-  <div class="race-table-wrap">
-    <table class="race-table">
-      <thead>
-        <tr>
-          <th>馬名</th><th>レース</th><th>距離</th>
-          <th>着順</th><th>人気</th><th>騎手</th><th>斤量</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(({ horse, race }) => {
-          const tier = finishTier(race.finish);
-          return (
-          <tr class={`row-${tier}`}>
-            <td class="nowrap horse-cell">{horse.name}</td>
-            <td class="race-cell">
-              <span class="race-meta">{race.date}　{race.venue}{race.raceNumber}R</span>
-              <span class="race-title">
-                {race.raceName}
-                {race.grade && <span class={`grade ${gradeClass(race.grade)}`}>{race.grade}</span>}
-              </span>
-            </td>
-            <td class="nowrap" data-label="距離">{race.course}</td>
-            <td class="num finish-cell"><span class={`finish finish-${tier}`}>{race.finish}</span></td>
-            <td class="num" data-label="人気">{race.popularity}</td>
-            <td class="nowrap" data-label="騎手">{race.jockey}</td>
-            <td class="num" data-label="斤量">{race.carriedWeight}</td>
-          </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  </div>
+  <RaceTable rows={rows} />
 
   <p class="asof">
     成績は{asOf}時点。回収率は「獲得賞金 ÷ 募集総額」で、
@@ -315,114 +271,6 @@ const description = `【非公式】管理人みねらるがキャロットク�
   }
   .horse-card-link a { font-weight: 700; }
   .table-note { color: var(--muted); font-size: 0.875rem; }
-  .race-table-wrap { overflow-x: auto; margin: 1rem 0; }
-  .race-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
-  .race-table th,
-  .race-table td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
-  .race-table thead th { background: var(--surface); white-space: nowrap; }
-  .race-table .nowrap { white-space: nowrap; }
-  /* SPで14列は横スクロールしないと何も読めないので、日付・開催・レース名を1セルに畳む
-     （本人指摘・2026-09-10）。1行目に日付と開催を小さく、2行目にレース名を主役として置く。 */
-  .race-cell { min-width: 11rem; }
-  /*
-   * SPでは12列でも768px必要で横スクロールが400px近く出る（本人指摘・2026-09-10）。
-   * 640px以下ではテーブルをやめて1走=1ブロックのカードにする。
-   * 見出し行は消し、各セルは `data-label` を前置きして意味が分かるようにする。
-   * レース名は行頭に、着順は右上に固定して、まず「どのレースで何着」が読めるようにする。
-   */
-  @media (max-width: 640px) {
-    .race-table-wrap { overflow-x: visible; }
-    .race-table { font-size: 0.8125rem; }
-    .race-table thead { display: none; }
-    .race-table tbody tr {
-      display: block;
-      position: relative;
-      padding: 0.6rem 3.2rem 0.6rem 0;
-      border-bottom: 1px solid var(--border);
-    }
-    /* inline だと「騎手 西村淳也」が行末で分断される。inline-block + nowrap で
-       ラベルと値を1かたまりにして、かたまり単位で折り返させる。 */
-    .race-table tbody td {
-      display: inline-block;
-      padding: 0;
-      border: none;
-      white-space: nowrap;
-      margin-right: 0.7rem;
-    }
-    .race-table tbody td:not(.race-cell):not(.finish-cell)::before {
-      content: attr(data-label) " ";
-      color: var(--muted);
-      font-size: 0.6875rem;
-    }
-    .race-table .race-cell { display: block; min-width: 0; margin-bottom: 0.15rem; white-space: normal; }
-    .race-table .finish-cell {
-      position: absolute;
-      top: 0.6rem;
-      right: 0;
-      text-align: right;
-    }
-    .race-table .sub { font-size: 0.75rem; }
-  }
-  @media (max-width: 640px) {
-    /* 一覧は馬名が主役なので行頭に太字で出す */
-    .race-table .horse-cell { display: block; font-weight: 700; }
-  }
-  .race-cell .race-meta {
-    display: block;
-    color: var(--muted);
-    font-size: 0.6875rem;
-    line-height: 1.4;
-  }
-  .race-cell .race-title {
-    display: block;
-    font-weight: 600;
-    line-height: 1.4;
-  }
-  .race-table .num { text-align: right; font-variant-numeric: tabular-nums; }
-  /* 着順は表の中でいちばん探される列なので、数字だけでなくバッジにして段階を付ける。
-     グラフ（WeightTimeline）と同じ4段階: 1着 / 2〜3着 / 4〜5着（掲示板）/ 6着以下。
-     色だけに頼らず、塗り・枠・太さでも差を付けている。 */
-  .finish {
-    display: inline-block;
-    min-width: 2.1em;
-    padding: 0.1rem 0.4rem;
-    border-radius: 5px;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-  }
-  .finish-1 { background: var(--info); color: #fff; font-weight: 800; }
-  .finish-23 { background: color-mix(in srgb, var(--info) 14%, transparent); color: var(--info); font-weight: 700; }
-  .finish-45 { color: var(--text); font-weight: 600; }
-  .finish-out { color: var(--muted); }
-  /* 好走した行そのものも薄く持ち上げて、流し読みで拾えるようにする */
-  /* 地色はグレーだと「無効」に見えるので、着順バッジと同じ青を薄く敷く（本人指摘・2026-10-21） */
-  tr.row-1 { background: color-mix(in srgb, var(--info) 9%, transparent); }
-  tr.row-23 { background: color-mix(in srgb, var(--info) 4%, transparent); }
-  tr.row-out td { color: var(--muted); }
-  /*
-   * グレードの色はJRAの慣例に合わせる（G1=青 / G2=赤 / G3=緑）。JpnI〜III も同じ。
-   * netkeibaの表記はローマ数字なので `I` の数で段階を判定する。
-   * 白文字のコントラストは light で 7.03 / 6.52 / 5.37、dark は濃い文字に反転して
-   * 6.92 / 6.28 / 8.00（いずれも4.5以上）。OP・L は色を持たせず枠線だけ。
-   */
-  .grade {
-    display: inline-block;
-    margin-left: 0.35rem;
-    padding: 0.05rem 0.35rem;
-    border-radius: 3px;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    line-height: 1.5;
-    white-space: nowrap;
-  }
-  .grade-1 { background: #1258a8; color: #fff; }
-  .grade-2 { background: #b32626; color: #fff; }
-  .grade-3 { background: #157a48; color: #fff; }
-  .grade-op { border: 1px solid var(--border); color: var(--muted); }
-  @media (prefers-color-scheme: dark) {
-    .grade-1 { background: #5aa3e8; color: #12140f; }
-    .grade-2 { background: #e8736f; color: #12140f; }
-    .grade-3 { background: #4fbe89; color: #12140f; }
-  }
+  .season-link { margin: 1rem 0 0; font-weight: 700; }
   .asof { color: var(--muted); font-size: 0.8125rem; line-height: 1.7; }
 </style>

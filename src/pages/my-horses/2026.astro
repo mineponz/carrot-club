@@ -1,0 +1,73 @@
+---
+/** 出資馬の2026年の振り返り（`/my-horses/2026/`）。数字はすべて成績データから計算する。 */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatTiles from '../../components/charts/StatTiles.astro';
+import RaceTable from '../../components/RaceTable.astro';
+import { loadMyHorses, STATUS_LABEL } from '../../lib/my-horses.ts';
+import { ageSexLabel, seasonRows, tally, tallyByHorse } from '../../lib/my-horse-season.ts';
+import { formatPrizeJa } from '../../lib/chart-math.ts';
+
+const YEAR = 2026;
+const rows = seasonRows(loadMyHorses(), YEAR);
+const total = tally(rows);
+const byHorse = tallyByHorse(rows);
+/** この年に引退した馬。 */
+const retiredThisYear = (h: (typeof byHorse)[number]['horse']) =>
+  h.status === 'retired' && !!h.fundEndedAt?.startsWith(`${YEAR}-`);
+const description = `【非公式】管理人みねらるの出資馬の${YEAR}年の成績。${total.starts}戦${total.wins}勝、出走した${byHorse.length}頭の着順と全レースの一覧。`;
+---
+
+<BaseLayout title={`出資馬の${YEAR}年振り返り`} description={description}>
+  <h1>出資馬の{YEAR}年振り返り</h1>
+
+  <StatTiles
+    tiles={[
+      { label: `${YEAR}年の成績`, value: `${total.starts}戦${total.wins}勝`, note: `［${total.places.join('-')}］` },
+      { label: '獲得賞金', value: formatPrizeJa(total.prizeManYen) },
+      { label: '出走した馬', value: `${byHorse.length}頭` },
+    ]}
+  />
+
+  <h2>馬ごとの成績</h2>
+  <table class="season-table">
+    <thead>
+      <tr><th>馬名</th><th class="num">成績</th><th class="num">賞金</th></tr>
+    </thead>
+    <tbody>
+      {byHorse.map(({ horse, tally: t }) => (
+        <tr>
+          <td>
+            <a href={`/my-horses/${horse.slug}/`}>{horse.name}</a>
+            <span class="age-sex">{ageSexLabel(horse, YEAR)}</span>
+            {retiredThisYear(horse) && <span class="badge">{STATUS_LABEL.retired}</span>}
+          </td>
+          <td class="num">{t.starts}戦{t.wins}勝［{t.places.join('-')}］</td>
+          <td class="num">{formatPrizeJa(t.prizeManYen)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>全レース（{rows.length}走）</h2>
+  <RaceTable rows={rows} />
+
+  <p><a href="/my-horses/">出資馬の一覧へ</a></p>
+</BaseLayout>
+
+<style>
+  .season-table { width: 100%; margin: 1rem 0 2rem; border-collapse: collapse; font-size: 0.875rem; }
+  .season-table th,
+  .season-table td { padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--border); text-align: left; }
+  .age-sex { margin-left: 0.25rem; color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
+  .badge {
+    display: inline-block;
+    margin-left: 0.35rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .season-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+</style>
