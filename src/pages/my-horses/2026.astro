@@ -8,9 +8,12 @@ import { ageSexLabel, seasonRows, tally, tallyByHorse } from '../../lib/my-horse
 import { formatPrizeJa } from '../../lib/chart-math.ts';
 
 const YEAR = 2026;
-const rows = seasonRows(loadMyHorses(), YEAR);
+const horses = loadMyHorses();
+const rows = seasonRows(horses, YEAR);
 const total = tally(rows);
 const byHorse = tallyByHorse(rows);
+/** 現役で、この年にまだ走っていない馬。表の最後に「未出走」で並べる。 */
+const unraced = horses.filter((h) => h.status === 'active' && !rows.some((r) => r.horse === h));
 /** この年に引退した馬。 */
 const retiredThisYear = (h: (typeof byHorse)[number]['horse']) =>
   h.status === 'retired' && !!h.fundEndedAt?.startsWith(`${YEAR}-`);
@@ -43,6 +46,16 @@ const description = `【非公式】管理人みねらるの出資馬の${YEAR}�
           </td>
           <td class="num">{t.starts}戦{t.wins}勝［{t.places.join('-')}］</td>
           <td class="num">{formatPrizeJa(t.prizeManYen)}</td>
+        </tr>
+      ))}
+      {unraced.map((horse) => (
+        <tr>
+          <td>
+            <a href={`/my-horses/${horse.slug}/`}>{horse.name}</a>
+            <span class="age-sex">{ageSexLabel(horse, YEAR)}</span>
+          </td>
+          <td class="num">未出走</td>
+          <td class="num">—</td>
         </tr>
       ))}
     </tbody>
